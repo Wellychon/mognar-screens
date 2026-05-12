@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/screens/", "permanent": false }
+  ],
+  "cleanUrls": true
+}
