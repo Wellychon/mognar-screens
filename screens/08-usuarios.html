@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mognar — Usuários</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: white; border: 1px solid var(--bone); border-radius: var(--r-lg); padding: 18px 20px; box-shadow: var(--shadow-1); position: relative; overflow: hidden; }
+  .stat-card .lab { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-500); }
+  .stat-card .val { font-family: var(--font-display); font-size: 38px; font-weight: 400; line-height: 1; color: var(--navy-ink); margin: 10px 0 4px; letter-spacing: -0.01em; }
+  .stat-card .delta { font-size: 12px; color: var(--ink-500); }
+  .stat-card .delta em { font-style: normal; color: var(--persona-eng); font-weight: 600; }
+  .stat-card svg.bg { position: absolute; right: -10px; bottom: -10px; width: 80px; height: 80px; color: rgba(90,58,114,.06); }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filters { display: flex; gap: 8px; align-items: center; }
+  .filt-pill { display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; border:1px solid var(--bone); background:white; border-radius:999px; font-size:12px; color:var(--navy-ink); cursor:pointer; font-weight:500; }
+  .filt-pill svg { width: 12px; height: 12px; stroke-width: 2; color: var(--ink-500); }
+  .filt-pill.active { background: rgba(90,58,114,.08); color: var(--persona-admin); border-color: rgba(90,58,114,.30); }
+
+  .tbl td .user { display: flex; align-items: center; gap: 10px; }
+  .tbl td .user .meta { display:flex; flex-direction: column; gap:2px; }
+  .tbl td .user .name { font-size: 14px; color: var(--navy-ink); font-weight: 500; }
+  .tbl td .user .email { font-family: var(--font-mono); font-size: 11px; color: var(--ink-500); }
+  .tbl .projcell { font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; color: var(--ink-700); }
+  .tbl .projcell .all { color: var(--persona-admin); font-weight: 600; }
+  .tbl .lastcell { font-family: var(--font-mono); font-size: 11px; color: var(--ink-500); }
+  .tbl .actcell { text-align: right; }
+
+  .status-dot { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; color: var(--ink-700); }
+  .status-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(74,107,62,.15); }
+  .status-dot.invited::before { background: var(--yellow); box-shadow: 0 0 0 3px rgba(212,124,77,.18); }
+  .status-dot.invited { color: var(--yellow); }
+  .status-dot.inactive::before { background: var(--ink-400); box-shadow: 0 0 0 3px rgba(120,123,128,.15); }
+  .status-dot.inactive { color: var(--ink-500); }
+
+  .ghost-btn { background: transparent; border: 1px solid var(--bone); color: var(--navy-ink); height: 30px; padding: 0 12px; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; font-weight: 500; }
+  .ghost-btn:hover { border-color: var(--persona-admin); color: var(--persona-admin); }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(28,20,16,0.40); display: flex; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(4px); }
+  .modal { width: 520px; max-width: calc(100% - 32px); background: var(--paper); border: 1px solid var(--bone); border-radius: var(--r-xl); box-shadow: 0 24px 60px rgba(15,30,46,.25); overflow: hidden; }
+  .modal-head { padding: 22px 26px 16px; border-bottom: 1px solid var(--bone-2); }
+  .modal-head .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--persona-admin); }
+  .modal-head h2 { font-family: var(--font-display); font-size: 32px; font-weight: 400; color: var(--navy-ink); margin: 6px 0 4px; letter-spacing: -0.01em; }
+  .modal-head h2 em { font-style: italic; color: var(--persona-admin); }
+  .modal-head p { font-size: 13px; color: var(--ink-500); margin: 0; }
+  .modal-body { padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-500); margin-bottom: 6px; display: block; }
+  .field input, .field select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--bone); border-radius: var(--r-md); background: white; font: inherit; outline: none; color: var(--navy-ink); }
+  .field input:focus, .field select:focus { border-color: var(--persona-admin); box-shadow: 0 0 0 3px rgba(90,58,114,.12); }
+  .field .multi-select { min-height: 40px; padding: 6px 8px; border: 1px solid var(--bone); border-radius: var(--r-md); background: white; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: var(--paper-2); border: 1px solid var(--bone-2); border-radius: 999px; font-size: 12px; color: var(--navy-ink); }
+  .chip svg { width: 11px; height: 11px; cursor: pointer; color: var(--ink-500); }
+  .modal-foot { padding: 16px 26px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--bone-2); }
+  .modal-foot .note { font-size: 11px; color: var(--ink-500); font-family: var(--font-mono); letter-spacing: .04em; max-width: 260px; line-height: 1.4; }
+</style>
+</head>
+<body data-persona="admin" data-active="usuarios">
+
+<div class="shell">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <strong>Usuários</strong>
+        <span class="sep">·</span>
+        <span>Workspace Mognar</span>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Buscar por nome ou e-mail…" />
+      </div>
+      <div class="actions">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Usuários <em>—</em> workspace</h1>
+          <div class="sub">8 membros · 5 personas · 1 convite pendente</div>
+        </div>
+        <button class="btn btn-primary" id="invite-btn" style="background: var(--persona-admin);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Convidar usuário
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="lab">Total ativos</div>
+          <div class="val">7</div>
+          <div class="delta"><em>+1</em> nos últimos 30 dias</div>
+          <svg class="bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="stat-card">
+          <div class="lab">Convites pendentes</div>
+          <div class="val">1</div>
+          <div class="delta">expira em 48h</div>
+        </div>
+        <div class="stat-card">
+          <div class="lab">Projetos ativos</div>
+          <div class="val">4</div>
+          <div class="delta">TARI · Iguatemi · Volpi · Atelier 21</div>
+        </div>
+        <div class="stat-card">
+          <div class="lab">Logins últimos 7d</div>
+          <div class="val">42</div>
+          <div class="delta">Pico: terça às 09h</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters">
+          <button class="filt-pill active">Todas as personas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <button class="filt-pill">Status: Ativo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <button class="filt-pill">Projeto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <span style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-500); letter-spacing: .04em;">8 resultados · ordenado por persona</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Usuário</th>
+              <th style="width:140px;">Persona</th>
+              <th style="width:200px;">Projetos</th>
+              <th style="width:120px;">Status</th>
+              <th style="width:140px;">Último acesso</th>
+              <th style="width:110px; text-align:right;">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="user"><div class="av admin">MS</div><div class="meta"><span class="name">Marcelo Souza</span><span class="email">marcelo@mognar.com</span></div></div></td>
+              <td><span class="persona-chip admin">Admin</span></td>
+              <td class="projcell"><span class="all">Todos os projetos</span></td>
+              <td><span class="status-dot">Ativo</span></td>
+              <td class="lastcell">há 12 min</td>
+              <td class="actcell"><button class="ghost-btn">Editar</button></td>
+            </tr>
+            <tr>
+              <td><div class="user"><div class="av gestor">JL</div><div class="meta"><span class="name">Joyce Lima</span><span class="email">joyce@mognar.com</span></div></div></td>
+              <td><span class="persona-chip gestor">Gestor</span></td>
+              <td class="projcell">TARI, Iguatemi, +2</td>
+              <td><span class="status-dot">Ativo</span></td>
+              <td class="lastcell">há 4 min</td>
+              <td class="actcell"><button class="ghost-btn">Editar</button></td>
+            </tr>
+            <tr>
+              <td><div class="user"><div class="av gestor">FP</div><div class="meta"><span class="name">Fernanda Pires</span><span class="email">fernanda@mognar.com</span></div></div></td>
+              <td><span class="persona-chip gestor">Gestor</span></td>
+              <td class="projcell">Atelier 21</td>
+              <td><span class="status-dot">Ativo</span></td>
+              <td class="lastcell">ontem</td>
+              <td class="actcell"><button class="ghost-btn">Editar</button></td>
+            </tr>
+            <tr>
+              <td><div class="user"><div class="av arq">ML</div><div class="meta"><span class="name">Maria Laura</span><span class="email">ml@estudio.com</span></div></div></td>
+              <td><span class="persona-chip arq">Arquiteto</span></td>
+              <td class="projcell">TARI</td>
+              <td><span class="status-dot">Ativo</span></td>
+              <td class="lastcell">há 2 h</td>
+              <td class="actcell"><button class="ghost-btn">Editar</button></td>
+            </tr>
+            <tr>
+              <td><div class="user"><div class="av arq">JC</div><div class="meta"><span class="name">Jeffer Costa</span><span class="email">jeffer@estudio.com</span></div></div></td>
+              <td><span class="persona-chip arq">Arquiteto</span></td>
+              <td class="projcell">TARI</td>
+              <td><span class="status-dot">Ativo</span></td>
+              <td class="lastcell">há 6 h</td>
+              <td class="actcell"><button class="ghost-btn">Editar</button></td>
+            </tr>
+            <tr>
+              <td><div class="user"><div class="av eng">RN</div><div class="meta"><span class="name">Rafael Nunes</span><span class="email">rafael@nb-engenharia.com</span></div></div></td>
+              <td><span class="persona-chip eng">Engenheiro</span></td>
+              <td class="projcell">TARI, Iguatemi</td>
+              <td><span class="status-dot">Ativo</span></td>
+              <td class="lastcell">há 1 h</td>
+              <td class="actcell"><button class="ghost-btn">Editar</button></td>
+            </tr>
+            <tr>
+              <td><div class="user"><div class="av cli">RT</div><div class="meta"><span class="name">Rodrigo Tavares</span><span class="email">rodrigo@tari.rest</span></div></div></td>
+              <td><span class="persona-chip cli">Cliente</span></td>
+              <td class="projcell">TARI</td>
+              <td><span class="status-dot">Ativo</span></td>
+              <td class="lastcell">há 3 d</td>
+              <td class="actcell"><button class="ghost-btn">Editar</button></td>
+            </tr>
+            <tr>
+              <td><div class="user"><div class="av cli" style="opacity:.6;">CV</div><div class="meta"><span class="name">Camila Volpi</span><span class="email">camila@volpi.studio</span></div></div></td>
+              <td><span class="persona-chip cli">Cliente</span></td>
+              <td class="projcell">Volpi</td>
+              <td><span class="status-dot invited">Convite enviado</span></td>
+              <td class="lastcell">—</td>
+              <td class="actcell"><button class="ghost-btn">Reenviar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: Convidar usuário -->
+<div class="modal-overlay" id="modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="eyebrow">Workspace · Convite</div>
+      <h2>Convidar <em>usuário</em></h2>
+      <p>Adicione um membro ao workspace e aloque-o em projetos.</p>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Nome completo</label>
+        <input placeholder="Ex.: Ana Bertelli" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>E-mail</label>
+          <input placeholder="ana@empresa.com" type="email" />
+        </div>
+        <div class="field">
+          <label>Persona</label>
+          <select>
+            <option>Selecione…</option>
+            <option>Admin</option>
+            <option>Gestor</option>
+            <option>Arquiteto</option>
+            <option>Engenheiro</option>
+            <option>Cliente</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Projetos alocados</label>
+        <div class="multi-select">
+          <span class="chip">TARI <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+          <span class="chip">Iguatemi <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+          <input style="border:none; flex:1; min-width:80px; padding:0 6px; height:28px; background:transparent;" placeholder="+ adicionar projeto…" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <p class="note">Um e-mail de convite será enviado com link de acesso válido por 48h.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" id="modal-cancel">Cancelar</button>
+        <button class="btn btn-primary btn-sm" style="background: var(--persona-admin);">Enviar convite →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="sidebar.js"></script>
+<script>
+  const m = document.getElementById('modal');
+  document.getElementById('invite-btn').addEventListener('click', () => m.style.display = 'flex');
+  document.getElementById('modal-cancel').addEventListener('click', () => m.style.display = 'none');
+  m.addEventListener('click', (e) => { if (e.target === m) m.style.display = 'none'; });
+</script>
+<script src="interact.js"></script>
+</body>
+</html>

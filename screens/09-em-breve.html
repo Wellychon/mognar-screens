@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mognar — Chat (Em breve)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .empty-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    min-height: calc(100vh - 220px);
+  }
+  .empty-card {
+    width: 100%;
+    max-width: 640px;
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-xl);
+    padding: 56px 56px 48px;
+    text-align: center;
+    box-shadow: var(--shadow-1);
+    position: relative;
+    overflow: hidden;
+  }
+  .empty-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--terracotta), var(--persona-gestor), var(--persona-arq));
+    opacity: .35;
+  }
+  .empty-icon {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 24px;
+    border-radius: 24px;
+    background: var(--paper-2);
+    border: 1px solid var(--bone);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-400);
+    position: relative;
+  }
+  .empty-icon svg {
+    width: 48px;
+    height: 48px;
+    stroke-width: 1.4;
+  }
+  .empty-icon .ping {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--terracotta-soft);
+    border: 1px solid var(--terracotta);
+    color: var(--terracotta);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    padding: 4px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .empty-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: var(--terracotta);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .empty-card h1 {
+    font-family: var(--font-display);
+    font-size: 48px;
+    line-height: 1.04;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0 0 14px;
+    letter-spacing: -0.02em;
+  }
+  .empty-card h1 em {
+    font-style: italic;
+    color: var(--terracotta);
+  }
+  .empty-card .lede {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-700);
+    max-width: 440px;
+    margin: 0 auto 28px;
+  }
+  .empty-card .lede strong {
+    color: var(--navy-ink);
+    font-weight: 600;
+  }
+  .alt-routes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 auto 28px;
+    max-width: 460px;
+    text-align: left;
+  }
+  .alt-route {
+    background: var(--paper-2);
+    border: 1px solid var(--bone-2);
+    border-radius: var(--r-md);
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .alt-route svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.6;
+    color: var(--ink-500);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .alt-route .t {
+    font-size: 13px;
+    color: var(--navy-ink);
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .alt-route .d {
+    font-size: 12px;
+    color: var(--ink-500);
+    line-height: 1.4;
+  }
+  .empty-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .notify-line {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-500);
+    letter-spacing: .04em;
+  }
+  .notify-line a {
+    color: var(--terracotta);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--terracotta);
+  }
+
+  /* sub-nav with disabled chat tab */
+  .subnav {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--bone);
+    margin-bottom: 24px;
+  }
+  .subnav a {
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--ink-500);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .subnav a:hover { color: var(--navy-ink); }
+  .subnav a.active { color: var(--terracotta); border-color: var(--terracotta); }
+  .subnav a .badge-soon {
+    margin-left: 4px;
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+</style>
+</head>
+<body data-persona="gestor" data-active="projetos">
+
+<div class="shell">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <a href="04-etapas.html" style="color:inherit;text-decoration:none;">TARI</a>
+        <span class="sep">·</span>
+        <strong>Chat</strong>
+      </div>
+      <div class="actions">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>Restaurante <em>TARI</em></h1>
+          <div class="sub">Etapa 6 de 6 · Gestão de obra · canal de comunicação do projeto</div>
+        </div>
+      </div>
+
+      <div class="subnav">
+        <a href="04-etapas.html">Visão geral</a>
+        <a href="04-etapas.html">Etapas</a>
+        <a href="05-gantt.html">Cronograma</a>
+        <a href="04-etapas.html">Checklist</a>
+        <a href="07-compras.html">Compras</a>
+        <a href="06-data-room.html">Documentos</a>
+        <a href="04-etapas.html">Reuniões</a>
+        <a href="04-etapas.html">Relatório</a>
+        <a class="active" href="#">Chat <span class="badge-soon">Em breve</span></a>
+      </div>
+
+      <div class="empty-wrap">
+        <div class="empty-card">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span class="ping">Em breve</span>
+          </div>
+
+          <div class="empty-eyebrow">Próxima entrega · Q3 2026</div>
+          <h1>Chat por projeto <em>em breve</em></h1>
+          <p class="lede">
+            Vamos trazer a conversa do projeto para dentro do Mognar — com histórico, busca e menções por etapa.
+            Enquanto isso, use os canais abaixo. Decisões importantes <strong>devem ser registradas como documentos</strong>.
+          </p>
+
+          <div class="alt-routes">
+            <div class="alt-route">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+              <div>
+                <div class="t">WhatsApp do projeto <span class="badge-soon" style="margin-left:4px;">Em breve</span></div>
+                <div class="d">Grupo "TARI — Obra". Use para alinhamentos rápidos do canteiro.</div>
+              </div>
+            </div>
+            <div class="alt-route">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <div>
+                <div class="t">Documentos</div>
+                <div class="d">Registre atas, decisões e aprovações em Documentos — fica auditável.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="empty-actions">
+            <a href="06-data-room.html" class="btn btn-ghost btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Voltar para Documentos
+            </a>
+            <button class="btn btn-primary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              Avise-me quando lançar
+            </button>
+          </div>
+
+          <p class="notify-line">
+            Quer testar em beta? Escreva para <a href="mailto:beta@mognar.com">beta@mognar.com</a> e priorizamos o seu workspace.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script src="interact.js"></script>
+</body>
+</html>

@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mognar — Etapas · TARI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ─── Project header strip ─── */
+  .proj-bar {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-lg);
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-1);
+  }
+  .proj-bar .left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .proj-bar h1 {
+    font-family: var(--font-display);
+    font-size: 38px;
+    color: var(--navy-ink);
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1;
+  }
+  .proj-bar h1 em { color: var(--terracotta); font-style: italic; }
+  .proj-bar .meta {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+  }
+  .proj-bar .meta strong { color: var(--navy-ink); font-weight: 600; }
+  .proj-bar .meta .sep { color: var(--ink-300); }
+  .proj-bar .right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .proj-bar .team-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  .proj-bar .team-block .label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+  }
+
+  /* ─── Stepper ─── */
+  .stepper-wrap {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-lg);
+    padding: 32px 28px 24px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-1);
+  }
+  .stepper {
+    display: flex;
+    gap: 0;
+    align-items: flex-start;
+  }
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    min-width: 0;
+  }
+  .step .circle {
+    width: 40px; height: 40px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bone-2);
+    color: var(--ink-500);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 2;
+    position: relative;
+    border: 2px solid var(--bone-2);
+  }
+  .step .label {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--ink-500);
+    font-weight: 500;
+    text-align: center;
+    max-width: 140px;
+    line-height: 1.3;
+  }
+  .step .sub {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--ink-400);
+    text-transform: uppercase;
+  }
+  .step .connector {
+    position: absolute;
+    left: 50%;
+    top: 20px;
+    height: 2px;
+    width: 100%;
+    background: var(--bone-2);
+    z-index: 1;
+  }
+  .step:last-child .connector { display: none; }
+  .step.done .circle { background: var(--green); border-color: var(--green); color: white; }
+  .step.done .circle svg { width: 18px; height: 18px; }
+  .step.done .label { color: var(--ink-700); }
+  .step.done .connector { background: var(--green); }
+  .step.current .circle {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: white;
+    box-shadow: 0 0 0 5px var(--terracotta-soft);
+  }
+  .step.current .label { color: var(--navy-ink); font-weight: 600; }
+  .step.current .sub { color: var(--terracotta); }
+
+  /* ─── Active stage card ─── */
+  .active-card {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-1);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .active-head {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--bone-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .active-head h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    color: var(--navy-ink);
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .active-head h2 .num {
+    color: var(--terracotta);
+    font-style: italic;
+  }
+  .active-head .sub {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--ink-500);
+  }
+  .active-head .right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .resp {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .resp .role {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ink-500);
+    margin-left: 4px;
+  }
+  .revs {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-500);
+    letter-spacing: .04em;
+  }
+  .revs strong { color: var(--navy-ink); font-weight: 600; }
+
+  /* Inner tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--bone-2);
+    padding: 0 28px;
+    gap: 4px;
+  }
+  .tabs button {
+    background: transparent;
+    border: none;
+    padding: 14px 14px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink-500);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tabs button:hover { color: var(--navy-ink); }
+  .tabs button.active {
+    color: var(--terracotta);
+    border-bottom-color: var(--terracotta);
+  }
+  .tabs button .pill-n {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: var(--bone-2);
+    color: var(--ink-700);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .tabs button.active .pill-n {
+    background: var(--terracotta-tint);
+    color: var(--terracotta);
+  }
+
+  /* Documents table inside stage */
+  .docs-table { padding: 8px 0 0; }
+  .doc-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 110px 160px 100px auto;
+    gap: 16px;
+    padding: 14px 28px;
+    align-items: center;
+    border-bottom: 1px solid var(--bone-2);
+  }
+  .doc-row:last-child { border-bottom: none; }
+  .doc-row:hover { background: var(--paper-2); }
+  .doc-icon {
+    width: 36px; height: 36px;
+    border-radius: 6px;
+    background: var(--terracotta-tint);
+    color: var(--terracotta);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+  .doc-icon.img { background: rgba(45,82,102,.10); color: var(--persona-arq); }
+  .doc-icon.vid { background: rgba(74,107,62,.10); color: var(--persona-eng); }
+  .doc-name {
+    font-size: 14px;
+    color: var(--navy-ink);
+    font-weight: 500;
+  }
+  .doc-name small {
+    display: block;
+    color: var(--ink-500);
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .doc-stage {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-500);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .doc-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--navy-ink);
+  }
+  .doc-date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-500);
+  }
+  .doc-actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+  .iconbtn {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-500);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .iconbtn:hover { background: white; border-color: var(--bone); color: var(--navy-ink); }
+  .iconbtn svg { width: 15px; height: 15px; stroke-width: 1.6; }
+
+  .upload {
+    margin: 16px 28px 24px;
+    border: 2px dashed var(--bone);
+    background: var(--paper-2);
+    border-radius: var(--r-lg);
+    padding: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+  }
+  .upload:hover { border-color: var(--terracotta); background: var(--terracotta-tint); color: var(--terracotta); }
+  .upload .ico {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: white;
+    border: 1px solid var(--bone);
+    color: var(--ink-500);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .upload:hover .ico { border-color: var(--terracotta); color: var(--terracotta); }
+  .upload .text strong {
+    color: var(--navy-ink);
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .upload .text small {
+    display: block;
+    color: var(--ink-500);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .upload:hover .text strong { color: var(--terracotta); }
+
+  /* Sticky footer (approval) */
+  .stage-foot {
+    border-top: 1px solid var(--bone-2);
+    padding: 16px 28px;
+    background: var(--paper-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .stage-foot .note {
+    font-size: 12px;
+    color: var(--ink-500);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-foot .note svg { width: 14px; height: 14px; stroke-width: 1.8; color: var(--ink-400); }
+  .stage-foot .actions { display: flex; gap: 10px; }
+
+  /* Previous stages collapsed list */
+  .prev-list {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-1);
+    overflow: hidden;
+  }
+  .prev-head {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--bone-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .prev-head h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--navy-ink);
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+  .prev-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 200px 120px;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--bone-2);
+  }
+  .prev-row:last-child { border-bottom: none; }
+  .prev-row:hover { background: var(--paper-2); }
+  .prev-row .num {
+    width: 28px; height: 28px;
+    border-radius: 999px;
+    background: var(--green-bg);
+    color: var(--green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .prev-row .num svg { width: 14px; height: 14px; stroke-width: 2; }
+  .prev-row .name {
+    font-size: 14px;
+    color: var(--navy-ink);
+    font-weight: 500;
+  }
+  .prev-row .name small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-500);
+    font-weight: 400;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .prev-row .meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-500);
+    letter-spacing: .04em;
+  }
+  .prev-row .meta strong { color: var(--navy-ink); font-weight: 600; }
+</style>
+</head>
+<body data-persona="gestor" data-active="projetos">
+
+<div class="shell">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <a href="02-dashboard-gestor.html" style="color:inherit;text-decoration:none;">Projetos</a>
+        <span class="sep">·</span>
+        <strong>Restaurante TARI</strong>
+        <span class="sep">·</span>
+        <span>Etapas</span>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Buscar neste projeto…" />
+      </div>
+      <div class="actions">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="badge-dot"></span></button>
+        <a class="btn btn-secondary btn-sm" href="02-dashboard-gestor.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Projetos
+        </a>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- Project bar -->
+      <div class="proj-bar">
+        <div class="left">
+          <div class="meta">
+            <span class="badge yellow"><span class="dot"></span>Atenção</span>
+            <span><strong>TARI · 001</strong></span>
+            <span class="sep">·</span>
+            <span>R. Aspicuelta, 421 · Vila Madalena · SP</span>
+            <span class="sep">·</span>
+            <span>Início: <strong>03 mar 2026</strong></span>
+            <span class="sep">·</span>
+            <span>Previsão: <strong>28 jul 2026</strong></span>
+          </div>
+          <h1>Restaurante <em>TARI</em></h1>
+        </div>
+        <div class="right">
+          <div class="team-block">
+            <span class="label">Equipe · 5</span>
+            <div class="avatars">
+              <div class="av av-sm gestor" title="Joyce">JL</div>
+              <div class="av av-sm arq" title="Maria Laura">ML</div>
+              <div class="av av-sm arq" title="Jeffer">JC</div>
+              <div class="av av-sm eng" title="Rafael">RN</div>
+              <div class="av av-sm cli" title="Cliente">RT</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub nav -->
+      <nav class="subnav">
+        <a href="#">Visão geral</a>
+        <a href="#" class="active">Etapas</a>
+        <a href="05-gantt.html">Cronograma</a>
+        <a href="#">Checklist</a>
+        <a href="07-compras.html">Compras</a>
+        <a href="06-data-room.html">Documentos</a>
+        <a href="#">Reuniões</a>
+        <a href="#">Relatório</a>
+        <a href="09-em-breve.html" style="display:inline-flex;align-items:center;gap:8px;">Chat <span class="badge-soon">Em breve</span></a>
+      </nav>
+
+      <!-- Stepper -->
+      <div class="stepper-wrap">
+        <div class="stepper">
+          <div class="step done">
+            <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="connector"></span></div>
+            <div class="label">Briefing</div>
+            <div class="sub">12 mar</div>
+          </div>
+          <div class="step done">
+            <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="connector"></span></div>
+            <div class="label">Estudo Preliminar</div>
+            <div class="sub">28 mar</div>
+          </div>
+          <div class="step done">
+            <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="connector"></span></div>
+            <div class="label">Compatibilização</div>
+            <div class="sub">05 abr</div>
+          </div>
+          <div class="step done">
+            <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="connector"></span></div>
+            <div class="label">Proj. Executivo</div>
+            <div class="sub">12 abr</div>
+          </div>
+          <div class="step done">
+            <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="connector"></span></div>
+            <div class="label">Orçamentação</div>
+            <div class="sub">22 abr</div>
+          </div>
+          <div class="step current">
+            <div class="circle">6</div>
+            <div class="label">Gestão de Obra</div>
+            <div class="sub">Em curso</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active stage card -->
+      <div class="active-card">
+        <div class="active-head">
+          <div>
+            <h2>Etapa <span class="num">6</span> — Gestão de Obra</h2>
+            <div class="sub">Iniciada em 24 abr 2026 · Previsão de encerramento: 28 jul 2026</div>
+          </div>
+          <div class="right">
+            <span class="badge t"><span class="dot"></span>Em andamento</span>
+            <div class="resp">
+              <div class="av av-sm gestor">JL</div>
+              <span>Joyce <span class="role">Gestor</span></span>
+            </div>
+            <div class="revs">Revisões: <strong>0</strong> de 2 usadas</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="active">Documentos <span class="pill-n">8</span></button>
+          <button>Cronograma <span class="pill-n">24</span></button>
+          <button>Checklist <span class="pill-n">3</span></button>
+          <button>Reuniões <span class="pill-n">4</span></button>
+        </div>
+
+        <div class="docs-table">
+          <div class="doc-row">
+            <div class="doc-icon">PDF</div>
+            <div class="doc-name">
+              Projeto executivo final.pdf
+              <small>Versão 3 · Aprovado em 12/04 por Joyce Lima</small>
+            </div>
+            <div class="doc-stage">Etapa 4</div>
+            <div class="doc-author">
+              <div class="av av-sm arq">ML</div>
+              <span>Maria Laura</span>
+            </div>
+            <div class="doc-date">12/04/2026</div>
+            <div class="doc-actions">
+              <button class="iconbtn" title="Pré-visualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="iconbtn" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            </div>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-icon img">IMG</div>
+            <div class="doc-name">
+              Render 3D — Vista sala principal.jpg
+              <small>8.1 MB · 4 visualizações</small>
+            </div>
+            <div class="doc-stage">Etapa 4</div>
+            <div class="doc-author">
+              <div class="av av-sm arq">ML</div>
+              <span>Maria Laura</span>
+            </div>
+            <div class="doc-date">10/04/2026</div>
+            <div class="doc-actions">
+              <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            </div>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-icon">PDF</div>
+            <div class="doc-name">
+              Memorial descritivo — acabamentos.pdf
+              <small>1.2 MB · Versão final</small>
+            </div>
+            <div class="doc-stage">Etapa 4</div>
+            <div class="doc-author">
+              <div class="av av-sm arq">JC</div>
+              <span>Jeffer Costa</span>
+            </div>
+            <div class="doc-date">08/04/2026</div>
+            <div class="doc-actions">
+              <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            </div>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-icon">PDF</div>
+            <div class="doc-name">
+              Cronograma físico-financeiro.pdf
+              <small>620 KB · Atualizado semanalmente</small>
+            </div>
+            <div class="doc-stage">Etapa 6</div>
+            <div class="doc-author">
+              <div class="av av-sm gestor">JL</div>
+              <span>Joyce Lima</span>
+            </div>
+            <div class="doc-date">08/05/2026</div>
+            <div class="doc-actions">
+              <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            </div>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-icon vid">VID</div>
+            <div class="doc-name">
+              Visita ao canteiro — semana 18.mp4
+              <small>180 MB · 12 min · Gravado em 06/05</small>
+            </div>
+            <div class="doc-stage">Etapa 6</div>
+            <div class="doc-author">
+              <div class="av av-sm eng">RN</div>
+              <span>Rafael Nunes</span>
+            </div>
+            <div class="doc-date">06/05/2026</div>
+            <div class="doc-actions">
+              <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="upload">
+          <div class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="text">
+            <strong>Soltar arquivo aqui ou clicar para enviar</strong>
+            <small>PDF, JPG, PNG, DWG, MP4 — até 500 MB por arquivo</small>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Aprovação encerra a etapa e congela seus documentos. Use revisão para ajustes pontuais.</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              Solicitar revisão
+            </button>
+            <button class="btn btn-primary btn-lg">
+              Aprovar etapa
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Previous stages -->
+      <div class="prev-list">
+        <div class="prev-head">
+          <h3>Etapas anteriores</h3>
+          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-500); letter-spacing: .04em;">5 etapas aprovadas · congeladas</span>
+        </div>
+
+        <div class="prev-row">
+          <span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="name">Orçamentação<small>Etapa 5</small></div>
+          <div class="meta">Aprovada em <strong>22/04/2026</strong> · Cliente TARI</div>
+          <button class="btn btn-ghost btn-sm">Ver detalhes →</button>
+        </div>
+        <div class="prev-row">
+          <span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="name">Projeto Executivo<small>Etapa 4</small></div>
+          <div class="meta">Aprovada em <strong>12/04/2026</strong> · Cliente TARI</div>
+          <button class="btn btn-ghost btn-sm">Ver detalhes →</button>
+        </div>
+        <div class="prev-row">
+          <span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="name">Compatibilização<small>Etapa 3</small></div>
+          <div class="meta">Aprovada em <strong>05/04/2026</strong> · Joyce Lima</div>
+          <button class="btn btn-ghost btn-sm">Ver detalhes →</button>
+        </div>
+        <div class="prev-row">
+          <span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="name">Estudo Preliminar<small>Etapa 2</small></div>
+          <div class="meta">Aprovada em <strong>28/03/2026</strong> · Cliente TARI</div>
+          <button class="btn btn-ghost btn-sm">Ver detalhes →</button>
+        </div>
+        <div class="prev-row">
+          <span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="name">Briefing<small>Etapa 1</small></div>
+          <div class="meta">Aprovada em <strong>12/03/2026</strong> · Cliente TARI</div>
+          <button class="btn btn-ghost btn-sm">Ver detalhes →</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script>
+  // simple tab cycling for prototype feel
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  }));
+</script>
+<script src="interact.js"></script>
+</body>
+</html>

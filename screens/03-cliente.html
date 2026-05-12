@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mognar — Sua reforma · TARI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { background: var(--paper); }
+  .client-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .client-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--bone-2);
+  }
+  .client-top .brand {
+    font-family: var(--font-display);
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--navy-ink);
+  }
+  .client-top .brand em { font-style: italic; color: var(--terracotta); }
+  .client-top .right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pill-proj {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--terracotta-tint);
+    border: 1px solid rgba(172,68,14,.20);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    font-weight: 600;
+  }
+  .pill-proj::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--terracotta);
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+  .hero-card {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-xl);
+    padding: 36px 36px 32px;
+    box-shadow: var(--shadow-1);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 90% -10%, var(--terracotta-soft) 0%, transparent 45%);
+    opacity: .6;
+    pointer-events: none;
+  }
+  .hero-card .eyebrow {
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .16em;
+    color: var(--terracotta);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero-card h1 {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1.02;
+    color: var(--navy-ink);
+    margin: 0 0 18px;
+    letter-spacing: -0.02em;
+  }
+  .hero-card h1 em { font-style: italic; color: var(--terracotta); }
+  .hero-card .lede {
+    position: relative;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink-700);
+    max-width: 460px;
+    margin: 0 0 28px;
+  }
+  .hero-card .lede strong { color: var(--navy-ink); font-weight: 600; }
+
+  .progress-block {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .progress-ring {
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    position: relative;
+  }
+  .progress-ring svg { transform: rotate(-90deg); }
+  .progress-ring .lbl {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-family: var(--font-display);
+    font-size: 26px;
+    color: var(--navy-ink);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .progress-ring .lbl small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .14em;
+    color: var(--ink-500);
+    margin-top: 4px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .progress-meta .t {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--ink-500);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .progress-meta .v {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--navy-ink);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .progress-meta .d {
+    font-size: 13px;
+    color: var(--ink-500);
+    margin-top: 4px;
+  }
+
+  .alert-card {
+    background: var(--terracotta-tint);
+    border: 1px solid rgba(172,68,14,.20);
+    border-radius: var(--r-xl);
+    padding: 28px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-1);
+    position: relative;
+  }
+  .alert-card .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .16em;
+    color: var(--terracotta);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert-card .eyebrow .ping {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    box-shadow: 0 0 0 4px rgba(172,68,14,.22);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .alert-card h3 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0 0 8px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .alert-card h3 em { font-style: italic; color: var(--terracotta); }
+  .alert-card p {
+    font-size: 13.5px;
+    color: var(--ink-700);
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  .alert-card .signers {
+    display: flex;
+    margin-bottom: 18px;
+  }
+  .alert-card .signers .av {
+    border: 2px solid var(--terracotta-tint);
+    margin-left: -8px;
+  }
+  .alert-card .signers .av:first-child { margin-left: 0; }
+  .alert-card .signers .more {
+    margin-left: -8px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--terracotta-tint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-700);
+    font-weight: 600;
+  }
+
+  /* Stages */
+  .stages {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-xl);
+    padding: 32px;
+    box-shadow: var(--shadow-1);
+  }
+  .stages h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .stages h2 em { font-style: italic; color: var(--terracotta); }
+  .stages .stages-sub {
+    font-size: 13px;
+    color: var(--ink-500);
+    margin-bottom: 28px;
+  }
+  .stage-list {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    position: relative;
+  }
+  .stage-list::before {
+    content: "";
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    top: 22px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--persona-eng) 0%, var(--persona-eng) 70%, var(--terracotta) 70%, var(--terracotta) 80%, var(--bone) 80%);
+    z-index: 0;
+  }
+  .stage-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    z-index: 1;
+  }
+  .stage-item .dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--persona-eng);
+    color: var(--persona-eng);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .stage-item.done .dot { background: var(--persona-eng); color: white; }
+  .stage-item.current .dot { background: var(--terracotta); color: white; border-color: var(--terracotta); box-shadow: 0 0 0 6px var(--terracotta-soft); }
+  .stage-item.future .dot { background: white; color: var(--ink-400); border-color: var(--bone); }
+  .stage-item .dot svg { width: 18px; height: 18px; stroke-width: 2.5; }
+  .stage-item .num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    color: var(--ink-500);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .stage-item .nm {
+    font-size: 13px;
+    color: var(--navy-ink);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .stage-item .when {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-500);
+    margin-top: 4px;
+    letter-spacing: .04em;
+  }
+  .stage-item.current .nm { color: var(--terracotta); font-weight: 600; }
+  .stage-item.future .nm,
+  .stage-item.future .when { color: var(--ink-400); }
+
+  /* Current stage detail */
+  .current-detail {
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--bone-2);
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 32px;
+    align-items: start;
+  }
+  .current-detail .lhs {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .current-detail h3 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .current-detail h3 em { font-style: italic; color: var(--terracotta); }
+  .current-detail .desc {
+    font-size: 14px;
+    color: var(--ink-700);
+    line-height: 1.6;
+    max-width: 540px;
+  }
+  .recent-photos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .photo {
+    aspect-ratio: 1;
+    border-radius: var(--r-md);
+    background: var(--paper-2);
+    border: 1px solid var(--bone-2);
+    position: relative;
+    overflow: hidden;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(172,68,14,0.05) 0 6px, transparent 6px 12px);
+  }
+  .photo .lbl {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: white;
+    background: linear-gradient(to top, rgba(15,30,46,.72), transparent);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .recent-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .side-stat {
+    padding: 16px;
+    background: var(--paper-2);
+    border: 1px solid var(--bone-2);
+    border-radius: var(--r-md);
+  }
+  .side-stat .t {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+  }
+  .side-stat .v {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--navy-ink);
+    margin: 6px 0 2px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .side-stat .d { font-size: 12px; color: var(--ink-500); }
+
+  /* Bottom row */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 28px;
+  }
+  .doc-card, .report-card {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-xl);
+    padding: 28px;
+    box-shadow: var(--shadow-1);
+  }
+  .doc-card h3, .report-card h3 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .doc-card h3 em, .report-card h3 em { font-style: italic; color: var(--terracotta); }
+  .doc-card .sub, .report-card .sub {
+    font-size: 13px;
+    color: var(--ink-500);
+    margin-bottom: 20px;
+  }
+  .doc-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--bone-2);
+  }
+  .doc-row:first-of-type { border-top: none; padding-top: 6px; }
+  .doc-row:last-of-type { padding-bottom: 0; }
+  .doc-row .ic {
+    width: 40px; height: 40px;
+    border-radius: 6px;
+    background: var(--terracotta-tint);
+    color: var(--terracotta);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .doc-row .ic.img { background: rgba(45,82,102,.10); color: var(--persona-arq); }
+  .doc-row .ic.vid { background: rgba(74,107,62,.10); color: var(--persona-eng); }
+  .doc-row .info { flex: 1; }
+  .doc-row .info .n { font-size: 13.5px; color: var(--navy-ink); font-weight: 500; }
+  .doc-row .info .m { font-family: var(--font-mono); font-size: 10px; color: var(--ink-500); margin-top: 2px; letter-spacing: .04em; }
+  .doc-row button { background: transparent; border: 1px solid var(--bone); padding: 6px 10px; border-radius: 6px; cursor: pointer; color: var(--ink-700); font: inherit; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; }
+  .doc-row button:hover { border-color: var(--terracotta); color: var(--terracotta); }
+  .doc-row button svg { width: 12px; height: 12px; }
+
+  .report-card .week {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+    margin-bottom: 10px;
+  }
+  .report-card h4 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0 0 14px;
+    line-height: 1.2;
+    font-style: italic;
+  }
+  .report-card .excerpt {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-700);
+    margin-bottom: 18px;
+    border-left: 2px solid var(--terracotta);
+    padding-left: 14px;
+  }
+  .report-card .by {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: var(--ink-500);
+  }
+  .report-card .by strong { color: var(--navy-ink); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="client-shell">
+
+  <div class="client-top">
+    <a href="01-login.html" class="brand">Mognar<em>.</em></a>
+    <div class="right">
+      <span class="pill-proj">Restaurante TARI</span>
+      <div class="av av-lg cli">RT</div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-card">
+      <div class="eyebrow">Olá, Rodrigo · bom dia 👋</div>
+      <h1>Sua reforma <em>está</em><br/>quase lá.</h1>
+      <p class="lede">
+        Estamos na <strong>Etapa 5 de 6 — Gestão de Obra</strong>.
+        Demolição, alvenaria e instalações concluídas. Revestimentos em andamento na cozinha e no bar.
+      </p>
+
+      <div class="progress-block">
+        <div class="progress-ring">
+          <svg width="96" height="96">
+            <circle cx="48" cy="48" r="42" stroke="var(--bone)" stroke-width="6" fill="none"/>
+            <circle cx="48" cy="48" r="42" stroke="var(--terracotta)" stroke-width="6" fill="none" stroke-dasharray="264" stroke-dashoffset="44" stroke-linecap="round"/>
+          </svg>
+          <div class="lbl">83%<small>Concluído</small></div>
+        </div>
+        <div class="progress-meta">
+          <div class="t">Previsão de entrega</div>
+          <div class="v">28 de junho</div>
+          <div class="d">Dentro do prazo · sem alterações no cronograma</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert-card">
+      <div>
+        <div class="eyebrow"><span class="ping"></span>Aprovação pendente</div>
+        <h3>Você tem <em>1 item</em> aguardando.</h3>
+        <p>Compra de cerâmica retificada 60×60 para a cozinha — R$ 8.400 via PIX. Limite para autorizar: <strong>15/mai</strong>.</p>
+      </div>
+      <div>
+        <div class="signers">
+          <div class="av av-sm gestor">JL</div>
+          <div class="av av-sm arq">ML</div>
+          <span class="more">+1</span>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;">
+          Ver e aprovar
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGES -->
+  <div class="stages">
+    <h2>Etapas <em>do seu projeto</em></h2>
+    <p class="stages-sub">Acompanhe cada fase, do briefing à entrega.</p>
+
+    <div class="stage-list">
+      <div class="stage-item done">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="num">Etapa 1</div>
+        <div class="nm">Briefing</div>
+        <div class="when">Aprovada · 01/03</div>
+      </div>
+      <div class="stage-item done">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="num">Etapa 2</div>
+        <div class="nm">Estudo Preliminar</div>
+        <div class="when">Aprovada · 14/03</div>
+      </div>
+      <div class="stage-item done">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="num">Etapa 3</div>
+        <div class="nm">Compatibilização</div>
+        <div class="when">Aprovada · 28/03</div>
+      </div>
+      <div class="stage-item done">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="num">Etapa 4</div>
+        <div class="nm">Projeto Executivo</div>
+        <div class="when">Aprovada · 12/04</div>
+      </div>
+      <div class="stage-item current">
+        <div class="dot">5</div>
+        <div class="num">Etapa 5 · agora</div>
+        <div class="nm">Gestão de Obra</div>
+        <div class="when">Em andamento · 83%</div>
+      </div>
+      <div class="stage-item future">
+        <div class="dot">6</div>
+        <div class="num">Etapa 6</div>
+        <div class="nm">Entrega final</div>
+        <div class="when">Previsto · 28/06</div>
+      </div>
+    </div>
+
+    <div class="current-detail">
+      <div class="lhs">
+        <h3>O que está acontecendo <em>agora</em></h3>
+        <p class="desc">
+          Esta semana, a equipe está finalizando o assentamento de cerâmica na cozinha (68%) e iniciando o revestimento da parede do bar. Hidráulica e elétrica já passaram por inspeção. A entrega segue prevista para 28 de junho.
+        </p>
+        <div class="recent-photos">
+          <div class="photo"><span class="lbl">Cozinha · 11/mai</span></div>
+          <div class="photo"><span class="lbl">Bar · 10/mai</span></div>
+          <div class="photo"><span class="lbl">Sala · 09/mai</span></div>
+        </div>
+      </div>
+
+      <div class="recent-side">
+        <div class="side-stat">
+          <div class="t">Atividades hoje</div>
+          <div class="v">7</div>
+          <div class="d">3 concluídas · 4 em andamento</div>
+        </div>
+        <div class="side-stat">
+          <div class="t">Investido até agora</div>
+          <div class="v">R$ 78k</div>
+          <div class="d">de R$ 94k orçados</div>
+        </div>
+        <div class="side-stat">
+          <div class="t">Próxima reunião</div>
+          <div class="v">14/mai</div>
+          <div class="d">10h · presencial no canteiro</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom-row">
+    <div class="doc-card">
+      <h3>Documentos <em>recentes</em></h3>
+      <p class="sub">Os 3 últimos arquivos compartilhados pelo time.</p>
+
+      <div class="doc-row">
+        <div class="ic img">IMG</div>
+        <div class="info">
+          <div class="n">Render 3D — sala de estar.jpg</div>
+          <div class="m">Etapa 4 · Maria Laura · 10/04</div>
+        </div>
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Baixar</button>
+      </div>
+      <div class="doc-row">
+        <div class="ic">PDF</div>
+        <div class="info">
+          <div class="n">Projeto executivo final.pdf</div>
+          <div class="m">Etapa 4 · Maria Laura · 12/04</div>
+        </div>
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Baixar</button>
+      </div>
+      <div class="doc-row">
+        <div class="ic vid">VID</div>
+        <div class="info">
+          <div class="n">Reunião compatibilização.mp4</div>
+          <div class="m">Etapa 3 · Rodrigo · 05/04 · 1h04</div>
+        </div>
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg> Ver</button>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="week">Relatório · semana 19</div>
+      <h4>"Cerâmica e bar entram <br/>na reta final."</h4>
+      <div class="excerpt">
+        Concluímos a hidráulica do mezanino e iniciamos o revestimento da parede do bar. Uma divergência no fornecimento de pastilhas foi resolvida com troca de fornecedor — sem impacto no prazo.
+      </div>
+      <div class="by">
+        <div class="av av-sm gestor">JL</div>
+        <span>Por <strong>Joyce Lima</strong> · Gestora · publicado há 2 dias</span>
+      </div>
+      <a href="#" class="btn btn-ghost btn-sm" style="width:100%; justify-content:center;">Ler relatório completo →</a>
+    </div>
+  </div>
+
+</div>
+
+<script src="interact.js"></script>
+</body>
+</html>

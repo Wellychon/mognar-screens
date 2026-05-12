@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mognar — Compras · TARI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .kanban-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+  .totals { display: flex; gap: 24px; }
+  .totals .t { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; color: var(--ink-500); text-transform: uppercase; }
+  .totals .t strong { display: block; font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--navy-ink); letter-spacing: -0.01em; margin-top: 2px; }
+
+  .board { display: grid; grid-template-columns: repeat(3, 1fr) 280px; gap: 16px; align-items: start; }
+  .col { background: var(--paper-2); border: 1px solid var(--bone); border-radius: var(--r-lg); padding: 16px; min-height: 600px; }
+  .col-head { display:flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .col-head .name { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--navy-ink); font-weight: 600; }
+  .col-head .count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-500); }
+  .col-head .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--bone); margin-right: 8px; vertical-align: middle; }
+  .col-head .dot.yellow { background: var(--yellow); }
+  .col-head .dot.blue   { background: var(--persona-arq); }
+  .col-head .dot.green  { background: var(--green); }
+  .col-head .dot.red    { background: var(--red); }
+
+  .pcard { background: white; border: 1px solid var(--bone); border-radius: var(--r-md); padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(15,30,46,0.04); cursor: grab; transition: transform 150ms, box-shadow 150ms; }
+  .pcard:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+  .pcard .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .pcard .title { font-size: 13.5px; color: var(--navy-ink); font-weight: 500; line-height: 1.3; }
+  .pcard .supplier { font-family: var(--font-mono); font-size:11px; color: var(--ink-500); letter-spacing: .04em; margin-top: 2px; }
+  .pcard .price { font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--navy-ink); letter-spacing: -0.01em; line-height: 1; }
+  .pcard .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; color: var(--ink-500); }
+  .pcard .pay { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; background: var(--paper-2); border: 1px solid var(--bone); color: var(--ink-700); }
+  .pcard .pay.pix { background: rgba(74,107,62,.08); color: var(--persona-eng); border-color: rgba(74,107,62,.20); }
+  .pcard .pay.cartao { background: rgba(45,82,102,.08); color: var(--persona-arq); border-color: rgba(45,82,102,.20); }
+  .pcard .pay.boleto { background: rgba(212,124,77,.10); color: var(--terracotta); border-color: rgba(212,124,77,.20); }
+  .pcard .due { display: inline-flex; align-items: center; gap: 4px; }
+  .pcard .due.warn { color: var(--red); font-weight: 600; }
+  .pcard .stat { margin-top: 10px; padding: 8px 10px; border-radius: 6px; font-size: 11.5px; line-height: 1.4; display: flex; align-items: flex-start; gap: 6px; }
+  .pcard .stat svg { width: 13px; height: 13px; flex-shrink: 0; margin-top: 1px; }
+  .pcard .stat.wait { background: var(--paper-2); color: var(--ink-700); }
+  .pcard .stat.ok { background: rgba(74,107,62,.08); color: var(--persona-eng); }
+  .pcard .stat.warn { background: rgba(220,38,38,.06); color: var(--red); }
+  .pcard .stage-link { margin-top: 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-500); display: flex; align-items: center; justify-content: space-between; }
+  .pcard .stage-link span:first-child { display: flex; align-items: center; gap: 4px; opacity: .55; }
+  .pcard .stage-link .badge-soon { font-size: 9px; padding: 2px 6px; }
+
+  .pcard.compact { padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+  .pcard.compact .check { width: 18px; height: 18px; border-radius: 50%; background: var(--persona-eng); color: white; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pcard.compact .check svg { width: 11px; height: 11px; stroke-width: 3; }
+  .pcard.compact .name { flex: 1; font-size: 13px; color: var(--navy-ink); }
+  .pcard.compact .price-c { font-family: var(--font-mono); font-size: 12px; color: var(--ink-700); }
+  .pcard.compact .when { font-family: var(--font-mono); font-size: 11px; color: var(--ink-500); }
+
+  .col.problema { border: 2px solid rgba(220,38,38,0.45); background: rgba(220,38,38,0.02); padding-top: 14px; }
+  .col.problema .col-head .name { color: var(--red); }
+
+  .addcard { width: 100%; height: 42px; border: 1px dashed var(--bone); background: transparent; border-radius: var(--r-md); color: var(--ink-500); font: inherit; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .addcard:hover { border-color: var(--terracotta); color: var(--terracotta); background: var(--terracotta-soft); }
+</style>
+</head>
+<body data-persona="gestor" data-active="compras">
+
+<div class="shell">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <a href="04-etapas.html" style="color:inherit;text-decoration:none;">TARI</a>
+        <span class="sep">·</span>
+        <strong>Compras</strong>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Buscar compra…" />
+      </div>
+      <div class="actions">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Compras <em>—</em> TARI</h1>
+          <div class="sub">12 ordens · R$ 38.420 movimentados · 1 com problema</div>
+        </div>
+      </div>
+
+      <div class="kanban-head">
+        <div class="totals">
+          <div class="t">Total mês<strong>R$ 11.640</strong></div>
+          <div class="t">Pendente cliente<strong>R$ 9.600</strong></div>
+          <div class="t">Entregues<strong>R$ 26.780</strong></div>
+        </div>
+        <button class="btn btn-primary btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova compra
+        </button>
+      </div>
+
+      <div class="board">
+        <!-- PENDENTE -->
+        <div class="col">
+          <div class="col-head">
+            <div class="name"><span class="dot yellow"></span>Pendente</div>
+            <span class="count">3 · R$ 10.490</span>
+          </div>
+
+          <div class="pcard">
+            <div class="top">
+              <div>
+                <div class="title">Cerâmica retificada 60×60</div>
+                <div class="supplier">Casanova Revestimentos</div>
+              </div>
+              <div class="price">R$ 8.400</div>
+            </div>
+            <div class="meta">
+              <span class="pay pix">PIX</span>
+              <span class="due warn">⚠ Limite 15/05</span>
+            </div>
+            <div class="stat wait">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Aguardando pagamento do cliente
+            </div>
+            <div class="stage-link">
+              <span>↳ Etapa 6 · Revestimentos</span>
+              <span class="badge-soon">Vínculo cronograma · Em breve</span>
+            </div>
+          </div>
+
+          <div class="pcard">
+            <div class="top">
+              <div>
+                <div class="title">Torneiras (kit 4 un)</div>
+                <div class="supplier">Deca · linha Twin</div>
+              </div>
+              <div class="price">R$ 1.200</div>
+            </div>
+            <div class="meta">
+              <span class="pay cartao">Cartão</span>
+              <span class="due">Limite 20/05</span>
+            </div>
+            <div class="stat wait">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Aguardando aprovação do cliente
+            </div>
+            <div class="stage-link">
+              <span>↳ Etapa 6 · Hidráulica</span>
+              <span class="badge-soon">Em breve</span>
+            </div>
+          </div>
+
+          <div class="pcard">
+            <div class="top">
+              <div>
+                <div class="title">Spots LED 6W (12 un)</div>
+                <div class="supplier">Stella Iluminação</div>
+              </div>
+              <div class="price">R$ 890</div>
+            </div>
+            <div class="meta">
+              <span class="pay pix">PIX</span>
+              <span class="due">Limite 22/05</span>
+            </div>
+            <div class="stat wait">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Aguardando aprovação do cliente
+            </div>
+          </div>
+
+          <button class="addcard">+ Adicionar</button>
+        </div>
+
+        <!-- AGUARDANDO ENTREGA -->
+        <div class="col">
+          <div class="col-head">
+            <div class="name"><span class="dot blue"></span>Aguardando entrega</div>
+            <span class="count">2 · R$ 1.150</span>
+          </div>
+
+          <div class="pcard">
+            <div class="top">
+              <div>
+                <div class="title">Tinta acrílica premium 18L</div>
+                <div class="supplier">Suvinil · Acetinado branco</div>
+              </div>
+              <div class="price">R$ 890</div>
+            </div>
+            <div class="meta">
+              <span class="pay boleto">Boleto</span>
+              <span class="due">Entrega 13/05</span>
+            </div>
+            <div class="stat ok">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Comprovante enviado · aguardando nota fiscal
+            </div>
+          </div>
+
+          <div class="pcard">
+            <div class="top">
+              <div>
+                <div class="title">Massa corrida 25kg (4 un)</div>
+                <div class="supplier">Quartzolit</div>
+              </div>
+              <div class="price">R$ 260</div>
+            </div>
+            <div class="meta">
+              <span class="pay pix">PIX</span>
+              <span class="due">Entrega 12/05</span>
+            </div>
+            <div class="stat ok">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Pago · saiu para entrega
+            </div>
+          </div>
+        </div>
+
+        <!-- ENTREGUE -->
+        <div class="col">
+          <div class="col-head">
+            <div class="name"><span class="dot green"></span>Entregue</div>
+            <span class="count">6 · R$ 26.780</span>
+          </div>
+
+          <div class="pcard compact">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="name">Cimento cola AC-III</span>
+            <span class="price-c">R$ 320</span>
+            <span class="when">08/05</span>
+          </div>
+          <div class="pcard compact">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="name">Fio elétrico 2,5 mm (rolo)</span>
+            <span class="price-c">R$ 640</span>
+            <span class="when">06/05</span>
+          </div>
+          <div class="pcard compact">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="name">Tubo PVC 100 mm (12 m)</span>
+            <span class="price-c">R$ 380</span>
+            <span class="when">03/05</span>
+          </div>
+          <div class="pcard compact">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="name">Mesa balcão sob medida</span>
+            <span class="price-c">R$ 14.200</span>
+            <span class="when">28/04</span>
+          </div>
+          <div class="pcard compact">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="name">Bancada granito Verde-Ubatuba</span>
+            <span class="price-c">R$ 9.840</span>
+            <span class="when">22/04</span>
+          </div>
+          <div class="pcard compact">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="name">Quadro elétrico 24 disj.</span>
+            <span class="price-c">R$ 1.400</span>
+            <span class="when">18/04</span>
+          </div>
+        </div>
+
+        <!-- PROBLEMA -->
+        <div class="col problema">
+          <div class="col-head">
+            <div class="name"><span class="dot red"></span>Problema</div>
+            <span class="count">1</span>
+          </div>
+          <div class="pcard">
+            <div class="top">
+              <div>
+                <div class="title">Pastilhas de vidro azul</div>
+                <div class="supplier">Atlas Decor</div>
+              </div>
+              <div class="price">R$ 2.840</div>
+            </div>
+            <div class="meta">
+              <span class="pay boleto">Boleto</span>
+              <span class="due warn">Atrasado 4d</span>
+            </div>
+            <div class="stat warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Lote chegou com 30% de peças quebradas. Aguardando reposição do fornecedor.
+            </div>
+            <div class="stage-link">
+              <span>↳ Etapa 6 · Revestimentos</span>
+              <span class="badge-soon">Em breve</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script src="interact.js"></script>
+</body>
+</html>

@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mognar — Cronograma · TARI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .toolbar .left { display: flex; align-items: center; gap: 12px; }
+  .toolbar .zoom {
+    display: inline-flex;
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-md);
+    overflow: hidden;
+  }
+  .toolbar .zoom button {
+    background: transparent;
+    border: none;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--ink-700);
+    cursor: pointer;
+    border-right: 1px solid var(--bone);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-family: var(--font-mono);
+  }
+  .toolbar .zoom button:last-child { border-right: none; }
+  .toolbar .zoom button.active { background: var(--navy-ink); color: white; }
+  .toolbar .legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: var(--ink-500);
+  }
+  .toolbar .legend .lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .toolbar .legend .sw {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+  .sw.green { background: var(--green); }
+  .sw.yellow { background: var(--yellow); }
+  .sw.red { background: var(--red); }
+  .sw.neutral { background: var(--bone); }
+
+  .gantt {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-1);
+  }
+  .gantt-head {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    border-bottom: 1px solid var(--bone);
+    background: var(--paper-2);
+  }
+  .gantt-head .left-cell {
+    padding: 14px 20px;
+    border-right: 1px solid var(--bone);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+  }
+  .gantt-head .left-cell strong { color: var(--navy-ink); font-weight: 600; }
+  .gantt-head .right-cell {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-500);
+  }
+  .gantt-head .right-cell > div {
+    padding: 14px 0;
+    text-align: center;
+    border-right: 1px solid var(--bone-2);
+    letter-spacing: .04em;
+  }
+  .gantt-head .right-cell > div:last-child { border-right: none; }
+  .gantt-head .right-cell strong { display: block; color: var(--navy-ink); font-weight: 600; font-size: 12px; }
+  .gantt-head .right-cell small { display: block; font-size: 10px; margin-top: 2px; }
+
+  .gantt-row {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    border-bottom: 1px solid var(--bone-2);
+    min-height: 42px;
+  }
+  .gantt-row.group {
+    background: var(--paper-2);
+  }
+  .gantt-row.group .left-cell {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--navy-ink);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gantt-row.group .left-cell svg {
+    width: 12px; height: 12px;
+    stroke-width: 2;
+    color: var(--ink-500);
+  }
+  .gantt-row.group .left-cell .count {
+    margin-left: auto;
+    color: var(--ink-500);
+    font-weight: 500;
+    letter-spacing: .04em;
+  }
+  .gantt-row .left-cell {
+    padding: 10px 20px;
+    border-right: 1px solid var(--bone-2);
+    display: flex;
+    align-items: center;
+  }
+  .gantt-row.task .left-cell {
+    padding-left: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+  }
+  .gantt-row.task .left-cell .name {
+    font-size: 13px;
+    color: var(--navy-ink);
+    font-weight: 500;
+  }
+  .gantt-row.task .left-cell .resp {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-500);
+    letter-spacing: .04em;
+  }
+  .gantt-row .right-cell {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .gantt-row .right-cell > div {
+    border-right: 1px solid var(--bone-2);
+  }
+  .gantt-row .right-cell > div:last-child { border-right: none; }
+
+  .bar {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 22px;
+    border-radius: 4px;
+    background: var(--green);
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 11px;
+    color: white;
+    font-weight: 500;
+    z-index: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: filter 120ms;
+  }
+  .bar:hover { filter: brightness(0.92); }
+  .bar.yellow { background: var(--yellow); }
+  .bar.red { background: var(--red); }
+  .bar.neutral { background: var(--bone); color: var(--navy-ink); border: 1px solid var(--ink-300); }
+  .bar .pct {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: .85;
+  }
+  .bar.neutral .pct { color: var(--ink-500); }
+
+  .today {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 0;
+    border-left: 1.5px dashed var(--terracotta);
+    z-index: 5;
+    pointer-events: none;
+  }
+  .today::before {
+    content: "Hoje · 11 mai";
+    position: absolute;
+    top: -28px;
+    left: -42px;
+    background: var(--terracotta);
+    color: white;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Summary cards */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .sumcard {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-1);
+    position: relative;
+  }
+  .sumcard .lab {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+  }
+  .sumcard .val {
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1;
+    color: var(--navy-ink);
+    font-weight: 400;
+    margin: 10px 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .sumcard .val.green { color: var(--green); }
+  .sumcard .val.yellow { color: var(--yellow); }
+  .sumcard .val.red { color: var(--red); }
+  .sumcard .sub {
+    font-size: 12px;
+    color: var(--ink-500);
+  }
+  .sumcard .stripe {
+    position: absolute;
+    left: 0; top: 12px; bottom: 12px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--green);
+  }
+  .sumcard .stripe.yellow { background: var(--yellow); }
+  .sumcard .stripe.red { background: var(--red); }
+  .sumcard .stripe.neutral { background: var(--bone); }
+
+  .export-row {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-500);
+    letter-spacing: .06em;
+  }
+</style>
+</head>
+<body data-persona="eng" data-active="cronograma">
+
+<div class="shell">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <a href="04-etapas.html" style="color:inherit;text-decoration:none;">TARI</a>
+        <span class="sep">·</span>
+        <strong>Cronograma</strong>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Buscar atividade…" />
+      </div>
+      <div class="actions">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Cronograma <em>—</em> TARI</h1>
+          <div class="sub">Restaurante TARI · semana 19 · 6 categorias, 24 atividades</div>
+        </div>
+        <div class="date">
+          <strong>Atualizado agora</strong>
+          <span>por Rafael Nunes · Engenheiro</span>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary">
+        <div class="sumcard">
+          <span class="stripe"></span>
+          <div class="lab">Em dia</div>
+          <div class="val green">17</div>
+          <div class="sub">Atividades dentro do prazo</div>
+        </div>
+        <div class="sumcard">
+          <span class="stripe yellow"></span>
+          <div class="lab">Atrasadas ≤ 3 dias</div>
+          <div class="val yellow">1</div>
+          <div class="sub">Cerâmica piso cozinha</div>
+        </div>
+        <div class="sumcard">
+          <span class="stripe red"></span>
+          <div class="lab">Atrasadas 3+ dias</div>
+          <div class="val red">1</div>
+          <div class="sub">Revestimento parede bar</div>
+        </div>
+        <div class="sumcard">
+          <span class="stripe neutral"></span>
+          <div class="lab">Não iniciadas</div>
+          <div class="val">5</div>
+          <div class="sub">Pintura, mobiliário, etc.</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="left">
+          <div class="zoom">
+            <button>Dia</button>
+            <button class="active">Semana</button>
+            <button>Mês</button>
+          </div>
+          <div class="legend">
+            <span class="lg"><span class="sw green"></span>Em dia</span>
+            <span class="lg"><span class="sw yellow"></span>Atraso ≤ 3d</span>
+            <span class="lg"><span class="sw red"></span>Atraso 3+d</span>
+            <span class="lg"><span class="sw neutral"></span>Não iniciada</span>
+          </div>
+        </div>
+        <div class="left">
+          <button class="btn btn-secondary btn-sm" disabled style="opacity:.7;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar PDF
+            <span class="badge-soon" style="margin-left:6px;">Em breve</span>
+          </button>
+          <button class="btn btn-primary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nova atividade
+          </button>
+        </div>
+      </div>
+
+      <!-- Gantt -->
+      <div class="gantt">
+        <div class="gantt-head">
+          <div class="left-cell">
+            <span>Atividade</span>
+            <strong>24 tarefas</strong>
+          </div>
+          <div class="right-cell">
+            <div><strong>S17</strong><small>20-26 abr</small></div>
+            <div><strong>S18</strong><small>27-03 mai</small></div>
+            <div><strong>S19</strong><small>04-10 mai</small></div>
+            <div><strong>S20</strong><small>11-17 mai</small></div>
+            <div><strong>S21</strong><small>18-24 mai</small></div>
+            <div><strong>S22</strong><small>25-31 mai</small></div>
+            <div><strong>S23</strong><small>01-07 jun</small></div>
+            <div><strong>S24</strong><small>08-14 jun</small></div>
+            <div><strong>S25</strong><small>15-21 jun</small></div>
+            <div><strong>S26</strong><small>22-28 jun</small></div>
+          </div>
+        </div>
+
+        <!-- CIVIL -->
+        <div class="gantt-row group">
+          <div class="left-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            Civil
+            <span class="count">3 / 3</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+          </div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Demolição</span>
+            <span class="resp">Subcontratado · Equipe A</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar" style="left: 0%; width: 9%;">Demo<span class="pct">100%</span></div>
+          </div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Alvenaria</span>
+            <span class="resp">Subcontratado · Equipe A</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar" style="left: 6%; width: 14%;">Alvenaria<span class="pct">100%</span></div>
+          </div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Contrapisos</span>
+            <span class="resp">Subcontratado · Equipe B</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar" style="left: 18%; width: 11%;">Contrapisos<span class="pct">100%</span></div>
+          </div>
+        </div>
+
+        <!-- HIDRÁULICA -->
+        <div class="gantt-row group">
+          <div class="left-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            Hidráulica
+            <span class="count">1 / 1</span>
+          </div>
+          <div class="right-cell"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Instalação hidráulica</span>
+            <span class="resp">Rafael Nunes · Engenheiro</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar" style="left: 14%; width: 17%;">Hidráulica<span class="pct">100%</span></div>
+          </div>
+        </div>
+
+        <!-- ELÉTRICA -->
+        <div class="gantt-row group">
+          <div class="left-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            Elétrica
+            <span class="count">1 / 1</span>
+          </div>
+          <div class="right-cell"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Instalação elétrica</span>
+            <span class="resp">Subcontratado · LM Elétrica</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar" style="left: 20%; width: 18%;">Elétrica<span class="pct">100%</span></div>
+          </div>
+        </div>
+
+        <!-- REVESTIMENTOS -->
+        <div class="gantt-row group">
+          <div class="left-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            Revestimentos
+            <span class="count">2 / 3 · atenção</span>
+          </div>
+          <div class="right-cell"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Cerâmica piso cozinha</span>
+            <span class="resp">Subcontratado · ⚠ 2d atraso</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar yellow" style="left: 28%; width: 12%;">Cerâmica<span class="pct">68%</span></div>
+          </div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Revestimento parede bar</span>
+            <span class="resp">Subcontratado · ⚠ 5d atraso</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar red" style="left: 32%; width: 12%;">Parede bar<span class="pct">42%</span></div>
+          </div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Pastilhas banheiro</span>
+            <span class="resp">Subcontratado · Equipe C</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar" style="left: 42%; width: 10%;">Pastilhas<span class="pct">100%</span></div>
+          </div>
+        </div>
+
+        <!-- PINTURA -->
+        <div class="gantt-row group">
+          <div class="left-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            Pintura
+            <span class="count">0 / 2 · não iniciada</span>
+          </div>
+          <div class="right-cell"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Pintura interna</span>
+            <span class="resp">Subcontratado · pendente</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar neutral" style="left: 50%; width: 14%;">Pintura interna<span class="pct">0%</span></div>
+          </div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Pintura fachada</span>
+            <span class="resp">Subcontratado · pendente</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar neutral" style="left: 60%; width: 10%;">Fachada<span class="pct">0%</span></div>
+          </div>
+        </div>
+
+        <!-- SERVIÇOS FINAIS -->
+        <div class="gantt-row group">
+          <div class="left-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            Serviços finais
+            <span class="count">0 / 3</span>
+          </div>
+          <div class="right-cell"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Mobiliário sob medida</span>
+            <span class="resp">Marcenaria Atelier</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar neutral" style="left: 64%; width: 16%;">Marcenaria<span class="pct">0%</span></div>
+            <div class="today" style="left: 28%;"></div>
+          </div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Limpeza fina</span>
+            <span class="resp">Subcontratado</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar neutral" style="left: 82%; width: 6%;">Limpeza<span class="pct">0%</span></div>
+          </div>
+        </div>
+        <div class="gantt-row task">
+          <div class="left-cell">
+            <span class="name">Entrega + vistoria</span>
+            <span class="resp">Joyce + Cliente</span>
+          </div>
+          <div class="right-cell">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="bar neutral" style="left: 88%; width: 5%;">Entrega<span class="pct">0%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <span>24 atividades · 6 categorias · última edição há 12 minutos por Rafael</span>
+        <span>↔ Arraste as barras para reagendar</span>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script src="interact.js"></script>
+</body>
+</html>

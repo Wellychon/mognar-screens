@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mognar — Telas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { background: var(--paper); }
+  .nav-shell { max-width: 1280px; margin: 0 auto; padding: 56px 32px 80px; }
+  .hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 40px;
+    align-items: end;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--bone-2);
+    margin-bottom: 48px;
+  }
+  .hero .brand {
+    font-family: var(--font-display);
+    font-size: 32px;
+    color: var(--navy-ink);
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .hero .brand em { font-style: italic; color: var(--terracotta); }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: 88px;
+    line-height: 0.98;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0 0 18px;
+    letter-spacing: -0.025em;
+  }
+  .hero h1 em { font-style: italic; color: var(--terracotta); }
+  .hero p.lede {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-700);
+    max-width: 520px;
+    margin: 0;
+  }
+  .hero p.lede strong { color: var(--navy-ink); font-weight: 600; }
+  .hero .meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--ink-500);
+    text-transform: uppercase;
+    text-align: right;
+  }
+  .hero .meta strong { color: var(--navy-ink); font-weight: 600; }
+  .hero .meta-row { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
+  .hero .meta-row .item { display: flex; align-items: baseline; gap: 10px; }
+  .hero .meta-row .item .v { font-family: var(--font-display); font-size: 36px; color: var(--terracotta); font-style: italic; letter-spacing: -0.01em; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 56px 0 24px;
+  }
+  .section-head:first-of-type { margin-top: 0; }
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .section-head h2 em { font-style: italic; color: var(--terracotta); }
+  .section-head .count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--ink-500);
+    text-transform: uppercase;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--bone);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 200ms, box-shadow 200ms, border-color 200ms;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(15,30,46,.10);
+    border-color: var(--terracotta);
+  }
+  .card .thumb {
+    aspect-ratio: 16 / 10;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--bone-2);
+    position: relative;
+    overflow: hidden;
+  }
+  .card .thumb iframe {
+    width: 1600px;
+    height: 1000px;
+    border: none;
+    transform: scale(0.25);
+    transform-origin: 0 0;
+    pointer-events: none;
+    background: white;
+  }
+  .card .num {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--navy-ink);
+    background: white;
+    border: 1px solid var(--bone);
+    padding: 5px 10px;
+    border-radius: 999px;
+    z-index: 2;
+    font-weight: 600;
+  }
+  .card .persona-tag {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+  }
+  .card .body { padding: 18px 20px 22px; }
+  .card .body h3 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--navy-ink);
+    margin: 0 0 6px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .card .body h3 em { font-style: italic; color: var(--terracotta); }
+  .card .body p {
+    font-size: 13px;
+    color: var(--ink-500);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .card .arrow {
+    position: absolute;
+    right: 20px; bottom: 20px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  .card:hover .arrow { opacity: 1; }
+  .card .arrow svg { width: 14px; height: 14px; stroke-width: 2.4; }
+
+  .legend-row {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--bone-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: var(--ink-500);
+  }
+  .legend-row strong { color: var(--navy-ink); font-weight: 600; }
+  .legend-row .ds-link {
+    margin-left: auto;
+    color: var(--terracotta);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--terracotta);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+  }
+</style>
+</head>
+<body>
+
+<div class="nav-shell">
+
+  <div class="hero">
+    <div>
+      <div class="brand">Mognar<em>.</em></div>
+      <h1>Telas do <em>produto</em></h1>
+      <p class="lede">
+        Dez fluxos do Mognar — gestão de reformas de interiores que substitui WhatsApp, planilha e e-mail. Caso de uso: <strong>Restaurante TARI</strong>, em obra. Todas as telas usam o Design System Mognar v1.0.
+      </p>
+    </div>
+    <div class="meta">
+      <div class="meta-row">
+        <div class="item"><span class="v">10</span><span>Telas</span></div>
+        <div class="item"><span>5 personas · 1 sistema</span></div>
+        <div class="item"><span>Atualizado 11/mai/2026</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>Entrada <em>&amp; comando</em></h2>
+    <span class="count">3 telas · navegação</span>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="01-login.html">
+      <div class="thumb">
+        <span class="num">01 · Login</span>
+        <iframe src="01-login.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Login <em>&amp;</em> convite</h3>
+        <p>Split-screen com painel narrativo escuro à esquerda e formulário à direita. Estado de erro inline + login Google "Em breve".</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+
+    <a class="card" href="02-dashboard-gestor.html">
+      <div class="thumb">
+        <span class="num">02 · Gestor</span>
+        <span class="persona-tag persona-chip gestor">Gestor</span>
+        <iframe src="02-dashboard-gestor.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Dashboard <em>do gestor</em></h3>
+        <p>Joyce ao chegar: métricas do dia, projeto ativo TARI, ações rápidas — checklist, relatório, compras.</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+
+    <a class="card" href="03-cliente.html">
+      <div class="thumb">
+        <span class="num">03 · Cliente</span>
+        <span class="persona-tag persona-chip cli">Cliente</span>
+        <iframe src="03-cliente.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Cliente <em>· etapa atual</em></h3>
+        <p>Visão do cliente do TARI: progresso 83%, aprovação pendente, fotos do dia, relatório semanal narrativo.</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+  </div>
+
+  <div class="section-head">
+    <h2>Operação <em>do projeto</em></h2>
+    <span class="count">5 telas · TARI em obra</span>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="04-etapas.html">
+      <div class="thumb">
+        <span class="num">04 · Etapas</span>
+        <span class="persona-tag persona-chip gestor">Gestor</span>
+        <iframe src="04-etapas.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Etapas <em>do projeto</em></h3>
+        <p>Stepper horizontal de 6 etapas, card de etapa ativa com tabs e zona de upload, etapas anteriores colapsadas.</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+
+    <a class="card" href="05-gantt.html">
+      <div class="thumb">
+        <span class="num">05 · Gantt</span>
+        <span class="persona-tag persona-chip eng">Engenheiro</span>
+        <iframe src="05-gantt.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Cronograma <em>Gantt</em></h3>
+        <p>24 atividades em 6 categorias, linha "Hoje" tracejada, legenda de status, exportação PDF marcada como Em breve.</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+
+    <a class="card" href="06-data-room.html">
+      <div class="thumb">
+        <span class="num">06 · Documentos</span>
+        <span class="persona-tag persona-chip arq">Arquiteto</span>
+        <iframe src="06-data-room.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Data room <em>do projeto</em></h3>
+        <p>Tabela densa de documentos com busca, filtros por etapa/tipo/autor, preview + download (links assinados, sem lixeira).</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+
+    <a class="card" href="07-compras.html">
+      <div class="thumb">
+        <span class="num">07 · Compras</span>
+        <span class="persona-tag persona-chip gestor">Gestor</span>
+        <iframe src="07-compras.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Compras <em>· Kanban</em></h3>
+        <p>Pendente · Aguardando entrega · Entregue + gaveta Problema. Vínculo com cronograma marcado como Em breve.</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+
+    <a class="card" href="09-em-breve.html">
+      <div class="thumb">
+        <span class="num">09 · Em breve</span>
+        <iframe src="09-em-breve.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Estado <em>"Em breve"</em></h3>
+        <p>Padrão de empty state aplicado ao Chat — ícone, copy explicando o porquê e rotas alternativas (WhatsApp, Documentos).</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+  </div>
+
+  <div class="section-head">
+    <h2>Workspace <em>&amp; pessoas</em></h2>
+    <span class="count">1 tela · administração</span>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="08-usuarios.html">
+      <div class="thumb">
+        <span class="num">08 · Usuários</span>
+        <span class="persona-tag persona-chip admin">Admin</span>
+        <iframe src="08-usuarios.html" loading="lazy" scrolling="no"></iframe>
+      </div>
+      <div class="body">
+        <h3>Gestão de <em>usuários</em></h3>
+        <p>Marcelo (Admin) gerencia o time: 8 membros, filtros por persona, modal de convite com permissões por projeto.</p>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </a>
+  </div>
+
+  <div class="legend-row">
+    <span><strong>Personas</strong></span>
+    <span><span class="persona-chip admin">Admin</span> · Marcelo</span>
+    <span><span class="persona-chip gestor">Gestor</span> · Joyce / Fernanda</span>
+    <span><span class="persona-chip arq">Arquiteto</span> · Maria Laura / Jeffer</span>
+    <span><span class="persona-chip eng">Engenheiro</span> · Rafael</span>
+    <span><span class="persona-chip cli">Cliente</span> · Rodrigo</span>
+    <a class="ds-link" href="../Mognar Design System.html">Ver design system →</a>
+  </div>
+
+</div>
+
+</body>
+</html>

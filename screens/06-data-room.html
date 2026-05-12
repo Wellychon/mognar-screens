@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mognar — Documentos · TARI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .toolbar { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .toolbar .search-big { flex: 1; max-width: 360px; position: relative; }
+  .toolbar .search-big svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--ink-400); stroke-width: 1.6; }
+  .toolbar .search-big input { width: 100%; height: 44px; padding: 0 14px 0 42px; border: 1px solid var(--bone); background: white; border-radius: var(--r-md); font: inherit; outline: none; }
+  .toolbar .search-big input:focus { border-color: var(--terracotta); box-shadow: 0 0 0 3px var(--terracotta-soft); }
+  .filters { display: flex; gap: 8px; }
+  .filt-pill { display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; border:1px solid var(--bone); background:white; border-radius:999px; font-size:12px; color:var(--navy-ink); cursor:pointer; font-weight:500; }
+  .filt-pill:hover { border-color: var(--persona-arq); color: var(--persona-arq); }
+  .filt-pill svg { width: 12px; height: 12px; stroke-width: 2; color: var(--ink-500); }
+  .filt-pill.active { background: rgba(45,82,102,.08); color: var(--persona-arq); border-color: rgba(45,82,102,.30); }
+
+  .doc-icon { width: 36px; height: 36px; border-radius: 6px; background: var(--terracotta-tint); color: var(--terracotta); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+  .doc-icon.pdf { background: rgba(220,38,38,.08); color: var(--red); }
+  .doc-icon.img { background: rgba(45,82,102,.10); color: var(--persona-arq); }
+  .doc-icon.vid { background: rgba(74,107,62,.10); color: var(--persona-eng); }
+  .doc-icon.dwg { background: rgba(90,58,114,.10); color: var(--persona-admin); }
+
+  .tbl td .name { color: var(--navy-ink); font-weight: 500; font-size: 13.5px; }
+  .tbl td .name small { display:block; color: var(--ink-500); font-size:11px; margin-top: 3px; font-family: var(--font-mono); letter-spacing: .04em; }
+  .tbl .stagecell { font-family: var(--font-mono); font-size:11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-500); }
+  .tbl .authcell { display: flex; align-items: center; gap: 8px; }
+  .tbl .datecell { font-family: var(--font-mono); font-size:12px; color: var(--ink-500); }
+  .tbl .sizecell { font-family: var(--font-mono); font-size:12px; color: var(--ink-700); text-align: right; }
+  .tbl .actcell { text-align: right; }
+
+  .iconbtn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--ink-500); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin-left: 2px; }
+  .iconbtn:hover { background: var(--paper-2); border-color: var(--bone); color: var(--navy-ink); }
+  .iconbtn svg { width: 14px; height: 14px; stroke-width: 1.6; }
+
+  .footer-meta { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size:11px; color: var(--ink-500); letter-spacing: .06em; }
+  .footer-meta strong { color: var(--navy-ink); }
+</style>
+</head>
+<body data-persona="arq" data-active="documentos">
+
+<div class="shell">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <a href="04-etapas.html" style="color:inherit;text-decoration:none;">TARI</a>
+        <span class="sep">·</span>
+        <strong>Documentos</strong>
+      </div>
+      <div class="actions">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Documentos <em>—</em> TARI</h1>
+          <div class="sub">18 documentos em 6 etapas · arquivos versionados, links assinados expiram em 15 min.</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-big">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input placeholder="Buscar por nome…" />
+        </div>
+        <div class="filters">
+          <button class="filt-pill active">Todas as etapas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <button class="filt-pill">Tipo de arquivo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <button class="filt-pill">Autor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <button class="btn btn-primary btn-sm" style="height:36px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Enviar arquivo
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:60px;">Tipo</th>
+              <th>Nome</th>
+              <th style="width:120px;">Etapa</th>
+              <th style="width:200px;">Autor</th>
+              <th style="width:120px;">Data</th>
+              <th style="width:90px;" class="sizecell">Tamanho</th>
+              <th style="width:120px; text-align:right;">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="doc-icon pdf">PDF</div></td>
+              <td><div class="name">Projeto executivo final.pdf<small>Versão 3 · 18 visualizações</small></div></td>
+              <td class="stagecell">Etapa 4</td>
+              <td><div class="authcell"><div class="av av-sm arq">ML</div>Maria Laura</div></td>
+              <td class="datecell">12/04/2026</td>
+              <td class="sizecell">4.2 MB</td>
+              <td class="actcell"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="doc-icon img">IMG</div></td>
+              <td><div class="name">Render 3D — sala de estar.jpg<small>3840×2160 · 4 visualizações</small></div></td>
+              <td class="stagecell">Etapa 4</td>
+              <td><div class="authcell"><div class="av av-sm arq">ML</div>Maria Laura</div></td>
+              <td class="datecell">10/04/2026</td>
+              <td class="sizecell">8.1 MB</td>
+              <td class="actcell"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="doc-icon img">IMG</div></td>
+              <td><div class="name">Render 3D — bar e cozinha.jpg<small>3840×2160 · 7 visualizações</small></div></td>
+              <td class="stagecell">Etapa 4</td>
+              <td><div class="authcell"><div class="av av-sm arq">JC</div>Jeffer Costa</div></td>
+              <td class="datecell">10/04/2026</td>
+              <td class="sizecell">7.6 MB</td>
+              <td class="actcell"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="doc-icon dwg">DWG</div></td>
+              <td><div class="name">Planta humanizada — pavimento térreo.dwg<small>AutoCAD 2024 · escala 1:50</small></div></td>
+              <td class="stagecell">Etapa 4</td>
+              <td><div class="authcell"><div class="av av-sm arq">ML</div>Maria Laura</div></td>
+              <td class="datecell">09/04/2026</td>
+              <td class="sizecell">12 MB</td>
+              <td class="actcell"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="doc-icon vid">VID</div></td>
+              <td><div class="name">Reunião compatibilização.mp4<small>1 h 04 min · 1080p</small></div></td>
+              <td class="stagecell">Etapa 3</td>
+              <td><div class="authcell"><div class="av av-sm cli">RT</div>Rodrigo · TARI</div></td>
+              <td class="datecell">05/04/2026</td>
+              <td class="sizecell">240 MB</td>
+              <td class="actcell"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="doc-icon pdf">PDF</div></td>
+              <td><div class="name">Parecer técnico estrutural.pdf<small>Versão final · 18 páginas</small></div></td>
+              <td class="stagecell">Etapa 3</td>
+              <td><div class="authcell"><div class="av av-sm eng">RN</div>Rafael Nunes</div></td>
+              <td class="datecell">03/04/2026</td>
+              <td class="sizecell">1.8 MB</td>
+              <td class="actcell"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="doc-icon pdf">PDF</div></td>
+              <td><div class="name">Briefing inicial — cliente.pdf<small>Versão 2 · revisada por Joyce</small></div></td>
+              <td class="stagecell">Etapa 1</td>
+              <td><div class="authcell"><div class="av av-sm gestor">JL</div>Joyce Lima</div></td>
+              <td class="datecell">01/03/2026</td>
+              <td class="sizecell">820 KB</td>
+              <td class="actcell"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="doc-icon pdf">PDF</div></td>
+              <td><div class="name">Contrato assinado.pdf<small>Assinatura eletrônica · DocuSign</small></div></td>
+              <td class="stagecell">Etapa 1</td>
+              <td><div class="authcell"><div class="av av-sm gestor">JL</div>Joyce Lima</div></td>
+              <td class="datecell">01/03/2026</td>
+              <td class="sizecell">620 KB</td>
+              <td class="actcell"><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-meta">
+        <span><strong>18 documentos</strong> em 6 etapas · mostrando 8</span>
+        <span>Links de download expiram em 15 min · sem opção de exclusão</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script src="interact.js"></script>
+</body>
+</html>
