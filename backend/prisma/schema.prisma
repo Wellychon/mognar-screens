@@ -1,0 +1,193 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id       Int      @id @default(autoincrement())
+  name     String
+  email    String   @unique
+  password String
+  persona  String   // Admin, Gestor, Arquiteto, Engenheiro, Cliente
+  status   String   @default("ativo")
+  
+  projects ProjectUser[]
+  checklists ChecklistItem[]
+  approvals StageApproval[]
+}
+
+model Project {
+  id           Int      @id @default(autoincrement())
+  name         String
+  client_id    Int
+  type         String   @default("Reforma")
+  address      String
+  start_date   DateTime
+  gestor_id    Int
+  status       String   @default("Verde") // Verde, Amarelo, Vermelho
+  current_stage Int     @default(1)
+
+  users        ProjectUser[]
+  stages       Stage[]
+  categories   GanttCategory[]
+  checklists   ChecklistDay[]
+  documents    Document[]
+  meetings     Meeting[]
+  reports      Report[]
+  purchases    Purchase[]
+}
+
+model ProjectUser {
+  project_id Int
+  user_id    Int
+
+  project    Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user       User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([project_id, user_id])
+}
+
+model Stage {
+  id           Int      @id @default(autoincrement())
+  project_id   Int
+  stage_number Int      // 1 to 6
+  name         String
+  status       String   // Aguardando, Em andamento, Aprovada, Bloqueada
+  max_revisions Int     @default(2)
+  used_revisions Int    @default(0)
+  require_signature Boolean @default(false)
+  observation  String?
+
+  project      Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  approvals    StageApproval[]
+  revisions    StageRevision[]
+}
+
+model StageApproval {
+  id         Int      @id @default(autoincrement())
+  stage_id   Int
+  user_id    Int
+  observation String?
+  created_at DateTime @default(now())
+
+  stage      Stage    @relation(fields: [stage_id], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model StageRevision {
+  id         Int      @id @default(autoincrement())
+  stage_id   Int
+  requester_id Int
+  description String
+  status     String   @default("pendente")
+  created_at DateTime @default(now())
+
+  stage      Stage    @relation(fields: [stage_id], references: [id], onDelete: Cascade)
+}
+
+model GanttCategory {
+  id         Int      @id @default(autoincrement())
+  project_id Int
+  name       String
+
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  tasks      GanttTask[]
+}
+
+model GanttTask {
+  id          Int      @id @default(autoincrement())
+  category_id Int
+  name        String
+  duration    Int
+  start_date  DateTime
+  status      String   @default("Verde") // Verde, Amarelo, Vermelho
+  progress    Int      @default(0)
+
+  category    GanttCategory @relation(fields: [category_id], references: [id], onDelete: Cascade)
+}
+
+model ChecklistDay {
+  id         Int      @id @default(autoincrement())
+  project_id Int
+  date       DateTime
+
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  items      ChecklistItem[]
+}
+
+model ChecklistItem {
+  id         Int      @id @default(autoincrement())
+  day_id     Int
+  description String
+  status     String   @default("Planejado") // Planejado, Em andamento, Concluído, Atrasado
+  observation String?
+  user_id    Int?
+
+  day        ChecklistDay @relation(fields: [day_id], references: [id], onDelete: Cascade)
+  user       User?        @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  photos     ChecklistPhoto[]
+}
+
+model ChecklistPhoto {
+  id         Int      @id @default(autoincrement())
+  item_id    Int
+  url        String
+
+  item       ChecklistItem @relation(fields: [item_id], references: [id], onDelete: Cascade)
+}
+
+model Document {
+  id         Int      @id @default(autoincrement())
+  project_id Int
+  stage      Int
+  name       String
+  type       String
+  url        String
+  author_id  Int
+  created_at DateTime @default(now())
+
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}
+
+model Purchase {
+  id             Int      @id @default(autoincrement())
+  project_id     Int
+  item_name      String
+  supplier       String
+  value          Float
+  payment_method String
+  payment_link   String?
+  deadline       DateTime
+  status         String   @default("Pendente") // Pendente, Aguardando entrega, Entregue, Problema
+  observation    String?
+
+  project        Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}
+
+model Meeting {
+  id         Int      @id @default(autoincrement())
+  project_id Int
+  stage      Int
+  title      String
+  date       DateTime
+  video_url  String?
+  transcript String?
+
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id         Int      @id @default(autoincrement())
+  project_id Int
+  week       String
+  summary    String
+  pending    String
+  next_week  String
+  status     String   @default("Rascunho") // Rascunho, Publicado
+
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}
